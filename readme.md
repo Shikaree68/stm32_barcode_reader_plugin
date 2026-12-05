@@ -1,4 +1,7 @@
 ### Описание реализации проекта со сканером бар кодов
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 	
 ## Про проект
 
