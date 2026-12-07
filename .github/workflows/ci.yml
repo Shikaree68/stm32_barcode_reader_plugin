@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  firmware:
+    name: Firmware build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install ARM toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi
+
+      - name: Fetch STM32CubeF4
+        run: |
+          # Only the drivers, BSP and middleware this project needs are checked
+          # out. HAL, CMSIS device headers and the BSP components are git
+          # submodules of STM32CubeF4 and have to be fetched separately.
+          git clone --depth 1 --branch v1.28.3 --filter=blob:none --sparse \
+            https://github.com/STMicroelectronics/STM32CubeF4.git "$RUNNER_TEMP/STM32CubeF4"
+          cd "$RUNNER_TEMP/STM32CubeF4"
+          git sparse-checkout set --no-cone \
+            '/Drivers/STM32F4xx_HAL_Driver/' \
+            '/Drivers/CMSIS/' \
+            '/Drivers/BSP/' \
+            '/Middlewares/Third_Party/FreeRTOS/Source/' \
+            '/Middlewares/ST/STM32_USB_Host_Library/' \
+            '/Utilities/Fonts/' \
+            '/.gitmodules'
+          git submodule update --init --depth 1 \
+            Drivers/STM32F4xx_HAL_Driver \
+            Drivers/CMSIS/Device/ST/STM32F4xx \
+            Drivers/BSP/STM32F429I-Discovery \
+            Drivers/BSP/Components/Common \
+            Drivers/BSP/Components/ili9341 \
+            Drivers/BSP/Components/stmpe811 \
+            Drivers/BSP/Components/l3gd20 \
+            Drivers/BSP/Components/i3g4250d
+
+      - name: Build firmware
+        env:
+          CUBE_F4_PATH: ${{ runner.temp }}/STM32CubeF4
+        run: ./scripts/build_firmware.sh
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: barcode-firmware
+          path: |
+            build/barcode.elf
+            build/barcode.hex
+            build/barcode.bin

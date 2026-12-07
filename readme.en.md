@@ -2,6 +2,7 @@
 
 # STM32 Barcode Reader
 
+[![CI](https://github.com/Shikaree68/stm32_barcode_reader_plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/Shikaree68/stm32_barcode_reader_plugin/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 Firmware for **STM32F429Z-DISC**: connect a USB barcode scanner and display the
@@ -20,7 +21,7 @@ Host**.
 - **STM32F429Z-DISC** development board (STM32F429ZI).
 - **FreeRTOS**, **STM32Cube HAL**, **USB Host**.
 - A barcode scanner that enumerates as a USB input device.
-- Build environment — **STM32CubeIDE**.
+- Build environment — **STM32CubeIDE** or `arm-none-eabi-gcc`.
 
 ## Build and flash
 
@@ -31,6 +32,22 @@ Host**.
 
 The ready ELF can also be launched from the `barcode Debug.launch`
 configuration.
+
+### Command-line build
+
+The project also builds without the IDE if `arm-none-eabi-gcc` is installed and
+a checkout of **STM32CubeF4 v1.28.3** (the version the project was generated
+with) is available:
+
+```bash
+CUBE_F4_PATH=/path/to/STM32CubeF4 ./scripts/build_firmware.sh
+```
+
+The script compiles the application together with HAL, BSP, FreeRTOS and the
+USB Host library, links `STM32F429ZITX_FLASH.ld` and writes `barcode.elf`,
+`barcode.hex` and `barcode.bin` to `build/`. The minimal set of CubeF4
+submodules is listed in `.github/workflows/ci.yml`; the same build runs in CI
+on every push.
 
 ## Project layout
 
